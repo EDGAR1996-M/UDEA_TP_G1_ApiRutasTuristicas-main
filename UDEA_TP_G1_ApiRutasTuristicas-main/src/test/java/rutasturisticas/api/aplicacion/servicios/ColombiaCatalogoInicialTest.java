@@ -15,7 +15,7 @@ class ColombiaCatalogoInicialTest {
     void contieneAlMenosCuatroSitiosEnCadaRegionNatural() {
         Map<String, Long> conteos = ColombiaCatalogoInicial.sitiosIniciales().stream()
                 .collect(Collectors.groupingBy(
-                        ColombiaCatalogoInicial.SitioTuristico::region,
+                        sitio -> sitio.region(),
                         Collectors.counting()));
 
         assertEquals(24, ColombiaCatalogoInicial.sitiosIniciales().size());
