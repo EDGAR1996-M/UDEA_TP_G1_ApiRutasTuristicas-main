@@ -2,6 +2,11 @@ package rutasturisticas.api.dominio.entidades;
 
 import jakarta.persistence.*;
 
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
+
 @Entity
 @Table(name = "ruta", uniqueConstraints = {@UniqueConstraint(columnNames = {"idciudad", "nombre"})})
 public class Ruta {
@@ -27,6 +32,19 @@ public class Ruta {
 
     @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
+
+    @Column(name = "region", length = 30)
+    private String region;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "ruta_idioma", joinColumns = @JoinColumn(name = "idruta"))
+    @Column(name = "codigo_idioma", length = 5)
+    private Set<String> idiomasDisponibles = new LinkedHashSet<>();
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "ruta_traduccion", joinColumns = @JoinColumn(name = "idruta"))
+    @MapKeyColumn(name = "codigo_idioma", length = 5)
+    private Map<String, ContenidoTraducido> traducciones = new LinkedHashMap<>();
 
     public Ruta() {
     }
@@ -79,5 +97,28 @@ public class Ruta {
         this.descripcion = descripcion;
     }
 
+    public String getRegion() {
+        return region;
+    }
+
+    public void setRegion(String region) {
+        this.region = region;
+    }
+
+    public Set<String> getIdiomasDisponibles() {
+        return idiomasDisponibles;
+    }
+
+    public void setIdiomasDisponibles(Set<String> idiomasDisponibles) {
+        this.idiomasDisponibles = idiomasDisponibles;
+    }
+
+    public Map<String, ContenidoTraducido> getTraducciones() {
+        return traducciones;
+    }
+
+    public void setTraducciones(Map<String, ContenidoTraducido> traducciones) {
+        this.traducciones = traducciones;
+    }
 
 }

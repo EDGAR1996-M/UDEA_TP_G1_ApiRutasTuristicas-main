@@ -19,6 +19,10 @@ public class RutaServicio {
         return repositorio.findAll(Sort.by(Sort.Direction.ASC, "nombre"));
     }
 
+    public List<Ruta> listarRegion(String region) {
+        return repositorio.findByRegionIgnoreCaseOrderByNombreAsc(region.trim());
+    }
+
     public List<Ruta> listarCiudad(int idCiudad) {
         return repositorio.findByCiudadId(idCiudad);
     }

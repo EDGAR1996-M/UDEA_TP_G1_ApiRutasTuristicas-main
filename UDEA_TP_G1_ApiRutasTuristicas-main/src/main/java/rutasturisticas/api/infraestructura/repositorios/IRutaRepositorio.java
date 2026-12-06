@@ -11,4 +11,6 @@ import rutasturisticas.api.dominio.entidades.Ruta;
 public interface IRutaRepositorio extends JpaRepository<Ruta, Integer>{
 
     public List<Ruta> findByCiudadId(int idCiudad);
+
+    public List<Ruta> findByRegionIgnoreCaseOrderByNombreAsc(String region);
 }

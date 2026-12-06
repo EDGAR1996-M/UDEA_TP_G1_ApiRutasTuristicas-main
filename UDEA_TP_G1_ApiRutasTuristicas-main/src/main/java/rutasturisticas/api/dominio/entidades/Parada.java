@@ -2,6 +2,10 @@ package rutasturisticas.api.dominio.entidades;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
 
 @Entity
 @Table(name = "parada", uniqueConstraints = { @UniqueConstraint(columnNames = { "idruta", "nombre" }) })
@@ -38,6 +42,16 @@ public class Parada {
     // forma óptima en Postgres
     @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "parada_idioma", joinColumns = @JoinColumn(name = "idparada"))
+    @Column(name = "codigo_idioma", length = 5)
+    private Set<String> idiomasDisponibles = new LinkedHashSet<>();
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "parada_traduccion", joinColumns = @JoinColumn(name = "idparada"))
+    @MapKeyColumn(name = "codigo_idioma", length = 5)
+    private Map<String, ContenidoTraducido> traducciones = new LinkedHashMap<>();
 
     public Parada() {
     }
@@ -117,5 +131,21 @@ public class Parada {
 
     public void setOrden(int orden) {
         this.orden = orden;
+    }
+
+    public Set<String> getIdiomasDisponibles() {
+        return idiomasDisponibles;
+    }
+
+    public void setIdiomasDisponibles(Set<String> idiomasDisponibles) {
+        this.idiomasDisponibles = idiomasDisponibles;
+    }
+
+    public Map<String, ContenidoTraducido> getTraducciones() {
+        return traducciones;
+    }
+
+    public void setTraducciones(Map<String, ContenidoTraducido> traducciones) {
+        this.traducciones = traducciones;
     }
 }

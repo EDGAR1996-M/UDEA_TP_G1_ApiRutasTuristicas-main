@@ -21,6 +21,11 @@ public class RutaControlador {
         return servicio.listar();
     }
 
+    @GetMapping(value = {"", "/"}, params = "region")
+    public List<Ruta> listarRegion(@RequestParam String region) {
+        return servicio.listarRegion(region);
+    }
+
     @GetMapping("/{id}")
     public Ruta get(@PathVariable int id) {
         return servicio.get(id);

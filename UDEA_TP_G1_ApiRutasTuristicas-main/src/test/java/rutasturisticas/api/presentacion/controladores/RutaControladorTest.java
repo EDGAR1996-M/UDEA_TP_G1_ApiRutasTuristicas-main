@@ -32,4 +32,19 @@ class RutaControladorTest {
 
         verify(servicio).listar();
     }
+
+    @Test
+    void listarPorRegionEntregaElFiltroAElServicio() throws Exception {
+        RutaServicio servicio = mock(RutaServicio.class);
+        when(servicio.listarRegion("Andina")).thenReturn(List.of());
+        RutaControlador controlador = new RutaControlador();
+        ReflectionTestUtils.setField(controlador, "servicio", servicio);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controlador).build();
+
+        mockMvc.perform(get("/api/rutas").param("region", "Andina"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
+
+        verify(servicio).listarRegion("Andina");
+    }
 }
