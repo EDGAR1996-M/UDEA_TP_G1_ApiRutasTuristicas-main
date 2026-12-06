@@ -88,6 +88,16 @@ function getSelectedRoute() {
 }
 
 async function initialize() {
+    if (window.location.protocol === "file:") {
+        elements.citySelect.innerHTML = '<option value="">Abre el cliente desde la API</option>';
+        renderRoutes();
+        showStatus(
+            "Abre http://localhost:8080/ para usar el cliente. Los navegadores bloquean las llamadas a la API cuando se abre el archivo directamente.",
+            "error"
+        );
+        return;
+    }
+
     try {
         const [cities, types] = await Promise.all([
             request("/api/ciudades/"),
