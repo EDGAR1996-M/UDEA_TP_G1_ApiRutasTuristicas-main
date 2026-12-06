@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#123c35">
+    <title>Rutas Turísticas | Administración</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true">RT</span>
+            <div>
+                <p class="eyebrow">PANEL DE GESTIÓN</p>
+                <h1>Rutas Turísticas</h1>
+            </div>
+        </div>
+        <a class="api-link" href="/swagger-ui/index.html" target="_blank" rel="noreferrer">Documentación API</a>
+    </header>
+
+    <main class="page-shell">
+        <section class="intro">
+            <div>
+                <p class="eyebrow">EXPLORA Y ORGANIZA</p>
+                <h2>Ciudades, rutas y paradas</h2>
+                <p>Selecciona una ciudad para administrar sus rutas y los sitios de cada recorrido.</p>
+            </div>
+            <div class="intro-decoration" aria-hidden="true">
+                <span class="map-line"></span>
+                <span class="map-dot dot-one"></span>
+                <span class="map-dot dot-two"></span>
+                <span class="map-dot dot-three"></span>
+            </div>
+        </section>
+
+        <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+        <section class="city-toolbar panel">
+            <label for="city-select">Ciudad seleccionada</label>
+            <select id="city-select" disabled>
+                <option value="">Cargando ciudades...</option>
+            </select>
+            <button id="refresh-button" class="button button-quiet" type="button" disabled>
+                Actualizar
+            </button>
+        </section>
+
+        <div class="workspace">
+            <aside class="panel routes-panel" aria-labelledby="routes-title">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">RECORRIDOS</p>
+                        <h2 id="routes-title">Rutas de la ciudad</h2>
+                    </div>
+                    <button id="add-route-button" class="button button-primary button-compact" type="button" disabled>
+                        <span aria-hidden="true">+</span> Nueva ruta
+                    </button>
+                </div>
+                <p id="route-count" class="muted small">Selecciona una ciudad para comenzar.</p>
+                <div id="route-list" class="route-list">
+                    <div class="empty-card">Cargando rutas...</div>
+                </div>
+            </aside>
+
+            <section class="panel detail-panel" aria-labelledby="detail-title">
+                <div id="empty-detail" class="empty-detail">
+                    <span class="empty-icon" aria-hidden="true">↗</span>
+                    <h2 id="detail-title">Selecciona una ruta</h2>
+                    <p>El detalle del recorrido y sus paradas aparecerán aquí.</p>
+                </div>
+                <div id="route-detail" hidden>
+                    <div class="detail-heading">
+                        <div>
+                            <p class="eyebrow">RUTA SELECCIONADA</p>
+                            <h2 id="selected-route-name"></h2>
+                            <p id="selected-route-meta" class="muted"></p>
+                        </div>
+                        <div class="button-row">
+                            <button id="edit-route-button" class="button button-secondary" type="button">Editar</button>
+                            <button id="delete-route-button" class="button button-danger-quiet" type="button">Eliminar</button>
+                        </div>
+                    </div>
+                    <p id="selected-route-description" class="route-description"></p>
+
+                    <div class="stops-heading">
+                        <div>
+                            <p class="eyebrow">PUNTOS DEL RECORRIDO</p>
+                            <h3>Paradas <span id="stop-count" class="count-pill">0</span></h3>
+                        </div>
+                        <button id="add-stop-button" class="button button-primary" type="button">Agregar parada</button>
+                    </div>
+                    <div id="stop-list" class="stop-list">
+                        <div class="empty-card">Cargando paradas...</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <footer class="page-footer">API de Rutas Turísticas · Gestión de contenido</footer>
+    </main>
+
+    <dialog id="route-dialog" class="edit-dialog">
+        <form id="route-form" class="dialog-form">
+            <div class="dialog-heading">
+                <div>
+                    <p class="eyebrow">RECORRIDO</p>
+                    <h2 id="route-dialog-title">Nueva ruta</h2>
+                </div>
+                <button class="icon-button" type="button" data-close="route-dialog" aria-label="Cerrar">×</button>
+            </div>
+            <label for="route-name">Nombre</label>
+            <input id="route-name" name="nombre" maxlength="50" required>
+            <div class="form-grid">
+                <div>
+                    <label for="route-type">Tipo de ruta</label>
+                    <select id="route-type" name="tipo" required></select>
+                </div>
+                <div>
+                    <label for="route-region">Región <span class="muted">(opcional)</span></label>
+                    <input id="route-region" name="region" maxlength="30">
+                </div>
+            </div>
+            <label for="route-description">Descripción</label>
+            <textarea id="route-description" name="descripcion" rows="4"></textarea>
+            <p class="form-note">La ciudad se asigna automáticamente según la selección actual.</p>
+            <div class="dialog-actions">
+                <button class="button button-secondary" type="button" data-close="route-dialog">Cancelar</button>
+                <button class="button button-primary" type="submit">Guardar ruta</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="stop-dialog" class="edit-dialog">
+        <form id="stop-form" class="dialog-form">
+            <div class="dialog-heading">
+                <div>
+                    <p class="eyebrow">SITIO DEL RECORRIDO</p>
+                    <h2 id="stop-dialog-title">Agregar parada</h2>
+                </div>
+                <button class="icon-button" type="button" data-close="stop-dialog" aria-label="Cerrar">×</button>
+            </div>
+            <div class="form-grid">
+                <div>
+                    <label for="stop-name">Nombre</label>
+                    <input id="stop-name" name="nombre" maxlength="50" required>
+                </div>
+                <div>
+                    <label for="stop-order">Orden en la ruta</label>
+                    <input id="stop-order" name="orden" type="number" min="1" step="1" required>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div>
+                    <label for="stop-latitude">Latitud</label>
+                    <input id="stop-latitude" name="latitud" type="number" min="-90" max="90" step="any" required>
+                </div>
+                <div>
+                    <label for="stop-longitude">Longitud</label>
+                    <input id="stop-longitude" name="longitud" type="number" min="-180" max="180" step="any" required>
+                </div>
+            </div>
+            <div class="form-grid">
+                <div>
+                    <label for="stop-time">Tiempo estimado (minutos)</label>
+                    <input id="stop-time" name="tiempo" type="number" min="0" step="1">
+                </div>
+                <div>
+                    <label for="stop-source">Fuente HTTPS de verificación</label>
+                    <input id="stop-source" name="fuenteVerificacion" type="url" placeholder="https://..." required>
+                </div>
+            </div>
+            <label for="stop-description">Descripción</label>
+            <textarea id="stop-description" name="descripcion" rows="3"></textarea>
+            <p class="form-note">La fuente se guarda junto al sitio para facilitar la verificación de sus datos.</p>
+            <div class="dialog-actions">
+                <button class="button button-secondary" type="button" data-close="stop-dialog">Cancelar</button>
+                <button class="button button-primary" type="submit">Guardar parada</button>
+            </div>
+        </form>
+    </dialog>
+</body>
+</html>

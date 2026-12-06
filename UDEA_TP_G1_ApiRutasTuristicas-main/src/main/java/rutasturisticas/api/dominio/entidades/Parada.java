@@ -43,6 +43,9 @@ public class Parada {
     @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
+    @Column(name = "fuente_verificacion", length = 500)
+    private String fuenteVerificacion;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "parada_idioma", joinColumns = @JoinColumn(name = "idparada"))
     @Column(name = "codigo_idioma", length = 5)
@@ -123,6 +126,14 @@ public class Parada {
 
     public void setDescripcion(String descripcion) {
         this.descripcion = descripcion;
+    }
+
+    public String getFuenteVerificacion() {
+        return fuenteVerificacion;
+    }
+
+    public void setFuenteVerificacion(String fuenteVerificacion) {
+        this.fuenteVerificacion = fuenteVerificacion;
     }
 
     public int getOrden() {

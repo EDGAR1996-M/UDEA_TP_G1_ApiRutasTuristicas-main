@@ -2,8 +2,10 @@ package rutasturisticas.api.dominio.entidades;
 
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -35,6 +37,14 @@ public class Ruta {
 
     @Column(name = "region", length = 30)
     private String region;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "ruta_trazado", joinColumns = @JoinColumn(name = "idruta"))
+    @OrderColumn(name = "orden")
+    private List<PuntoGeografico> trazado = new ArrayList<>();
+
+    @Column(name = "fuente_trazado", length = 500)
+    private String fuenteTrazado;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "ruta_idioma", joinColumns = @JoinColumn(name = "idruta"))
@@ -103,6 +113,22 @@ public class Ruta {
 
     public void setRegion(String region) {
         this.region = region;
+    }
+
+    public List<PuntoGeografico> getTrazado() {
+        return trazado;
+    }
+
+    public void setTrazado(List<PuntoGeografico> trazado) {
+        this.trazado = trazado;
+    }
+
+    public String getFuenteTrazado() {
+        return fuenteTrazado;
+    }
+
+    public void setFuenteTrazado(String fuenteTrazado) {
+        this.fuenteTrazado = fuenteTrazado;
     }
 
     public Set<String> getIdiomasDisponibles() {

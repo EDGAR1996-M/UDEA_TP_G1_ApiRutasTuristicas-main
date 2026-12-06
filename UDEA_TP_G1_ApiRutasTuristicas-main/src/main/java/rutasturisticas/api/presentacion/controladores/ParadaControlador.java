@@ -16,7 +16,7 @@ public class ParadaControlador {
     @Autowired
     private ParadaServicio servicio;
 
-    @GetMapping("/")
+    @GetMapping({"", "/"})
     public List<Parada> listar() {
         return servicio.listar();
     }
@@ -31,12 +31,12 @@ public class ParadaControlador {
         return servicio.listarRuta(idRuta);
     }
 
-    @PostMapping("/")
+    @PostMapping({"", "/"})
     public Parada agregar(@RequestBody Parada parada) {
         return servicio.agregar(parada);
     }
 
-    @PutMapping("/")
+    @PutMapping({"", "/"})
     public Parada modificar(@RequestBody Parada parada) {
         return servicio.modificar(parada);
     }
