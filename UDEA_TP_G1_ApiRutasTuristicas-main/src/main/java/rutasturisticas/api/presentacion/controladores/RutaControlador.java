@@ -16,7 +16,7 @@ public class RutaControlador {
     @Autowired
     private RutaServicio servicio;
 
-    @GetMapping("/")
+    @GetMapping({"", "/"})
     public List<Ruta> listar() {
         return servicio.listar();
     }
@@ -31,12 +31,12 @@ public class RutaControlador {
         return servicio.listarCiudad(idCiudad);
     }
 
-    @PostMapping("/")
+    @PostMapping({"", "/"})
     public Ruta agregar(@RequestBody Ruta ruta) {
         return servicio.agregar(ruta);
     }
 
-    @PutMapping("/")
+    @PutMapping({"", "/"})
     public Ruta modificar(@RequestBody Ruta ruta) {
         return servicio.modificar(ruta);
     }
