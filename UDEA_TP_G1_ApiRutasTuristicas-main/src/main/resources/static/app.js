@@ -3,6 +3,7 @@ const state = {
     types: [],
     routes: [],
     stops: [],
+    photoCatalog: null,
     selectedCityId: null,
     selectedRouteId: null,
     editingRoute: null,
@@ -105,6 +106,11 @@ async function initialize() {
         ]);
         state.cities = cities;
         state.types = types;
+        try {
+            state.photoCatalog = await request("/data/catalogo_fotos.json");
+        } catch (error) {
+            showStatus(`No se pudieron cargar las galerías de fotos: ${error.message}`, "error");
+        }
         renderCityOptions();
         renderTypeOptions();
         elements.refreshButton.disabled = false;
@@ -249,6 +255,82 @@ function renderDetails() {
     renderStops();
 }
 
+function getStopPhotos(stop) {
+    const city = getSelectedCity();
+    const catalogCity = state.photoCatalog?.ciudades?.find(item => Number(item.id) === Number(city?.id));
+    const catalogSite = catalogCity?.sitios?.find(item => Number(item.id) === Number(stop.id));
+    return Array.isArray(catalogSite?.fotos) ? catalogSite.fotos : [];
+}
+
+function createStopGallery(stop) {
+    const gallery = document.createElement("div");
+    gallery.className = "stop-gallery";
+    gallery.setAttribute("aria-label", `Fotos de ${stop.nombre}`);
+
+    const photos = getStopPhotos(stop);
+    if (photos.length === 0) {
+        gallery.append(createEmptyCard("No hay fotos registradas para este sitio."));
+        return gallery;
+    }
+
+    for (const photo of photos) {
+        if (typeof photo.url !== "string" || !photo.url.startsWith("/img/catalogo/")) {
+            continue;
+        }
+
+        const figure = document.createElement("figure");
+        figure.className = "stop-photo";
+
+        const image = document.createElement("img");
+        image.src = photo.url;
+        image.alt = `Fotografía de ${stop.nombre}: ${(photo.titulo || "").replace(/^File:/i, "")}`;
+        image.loading = "lazy";
+        image.decoding = "async";
+
+        const imageLink = document.createElement("a");
+        if (typeof photo.fuente === "string" && photo.fuente.startsWith("https://")) {
+            imageLink.href = photo.fuente;
+            imageLink.target = "_blank";
+            imageLink.rel = "noopener noreferrer";
+        }
+        imageLink.append(image);
+
+        const caption = document.createElement("figcaption");
+        const title = document.createElement("span");
+        title.className = "stop-photo-title";
+        title.textContent = (photo.titulo || "Fotografía").replace(/^File:/i, "");
+        caption.append(title);
+
+        const credit = document.createElement("span");
+        credit.className = "stop-photo-credit";
+        credit.textContent = photo.autor ? `Autor: ${photo.autor}` : "Autor no indicado";
+        caption.append(credit);
+
+        if (photo.licencia) {
+            const license = document.createElement("a");
+            license.className = "stop-photo-license";
+            license.textContent = photo.licencia;
+            const licenseUrl = typeof photo.licenciaUrl === "string"
+                ? photo.licenciaUrl.replace(/^http:\/\/creativecommons\.org\//i, "https://creativecommons.org/")
+                : "";
+            if (licenseUrl.startsWith("https://creativecommons.org/")) {
+                license.href = licenseUrl;
+                license.target = "_blank";
+                license.rel = "noopener noreferrer";
+            }
+            caption.append(license);
+        }
+
+        figure.append(imageLink, caption);
+        gallery.append(figure);
+    }
+
+    if (gallery.childElementCount === 0) {
+        gallery.append(createEmptyCard("No hay fotos válidas registradas para este sitio."));
+    }
+    return gallery;
+}
+
 function renderStops() {
     elements.stopList.replaceChildren();
     if (state.stops.length === 0) {
@@ -291,7 +373,7 @@ function renderStops() {
         remove.addEventListener("click", () => deleteStop(stop));
         actions.append(edit, remove);
 
-        card.append(order, info, actions);
+        card.append(order, info, actions, createStopGallery(stop));
         elements.stopList.append(card);
     }
 }

@@ -536,6 +536,65 @@ textarea:focus {
     line-height: 1.5;
 }
 
+.stop-gallery {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+    gap: 9px;
+}
+
+.stop-photo {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: #f7faf8;
+}
+
+.stop-photo > a {
+    display: block;
+}
+
+.stop-photo img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: #eaf0ec;
+}
+
+.stop-photo figcaption {
+    display: grid;
+    gap: 4px;
+    padding: 7px;
+    font-size: 10px;
+    line-height: 1.35;
+}
+
+.stop-photo-title,
+.stop-photo-credit {
+    overflow-wrap: anywhere;
+}
+
+.stop-photo-title {
+    font-weight: 600;
+}
+
+.stop-photo-credit {
+    color: var(--muted);
+}
+
+.stop-photo-license {
+    width: fit-content;
+    color: var(--green);
+    text-decoration: none;
+}
+
+.stop-photo-license:hover {
+    text-decoration: underline;
+}
+
 .stop-actions {
     display: flex;
     gap: 5px;
